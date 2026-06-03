@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ehliyet Sınavı Hazırlık</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .question {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .options {
+            margin-top: 10px;
+        }
+        .option {
+            margin: 5px 0;
+        }
+        .option input {
+            margin-right: 10px;
+        }
+        .result {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .correct {
+            color: #2ecc71;
+        }
+        .incorrect {
+            color: #e74c3c;
+        }
+        .back-button {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="home">
+            <h1>Ehliyet Sınavı Hazırlık</h1>
+            
+            <div class="card">
+                <h2>Dersler</h2>
+                <p>Ehliyet sınavına hazırlık için ders özetleri ve testler:</p>
+                <button class="button btn-primary" onclick="showSummary('trafik')">Trafik Dersi Özeti</button>
+                <button class="button btn-primary" onclick="startTest('trafik')">Trafik Testi (20 Soru)</button>
+                <br>
+                <button class="button btn-primary" onclick="showSummary('motor')">Motor Dersi Özeti</button>
+                <button class="button btn-primary" onclick="startTest('motor')">Motor Testi (20 Soru)</button>
+                <br>
+                <button class="button btn-primary" onclick="showSummary('ilkyardim')">İlkyardım Dersi Özeti</button>
+                <button class="button btn-primary" onclick="startTest('ilkyardim')">İlkyardım Testi (20 Soru)</button>
+                <br>
+                <button class="button btn-warning" onclick="startCombinedTest()">Genel Test (50 Soru)</button>
+            </div>
+        </div>
+
+        <div id="summary" style="display: none;">
+            <div class="card">
+                <button class="button btn-danger back-button" onclick="showHome()">Geri</button>
+                <h2 id="summary-title"></h2>
+                <div id="summary-content"></div>
+                <button class="button btn-success" onclick="startTest(currentSummary)">Testi Başlat</button>
+            </div>
+        </div>
+
+        <div id="test" style="display: none;">
+            <div class="card">
+                <button class="button btn-danger back-button" onclick="showHome()">Geri</button>
+                <h2 id="test-title"></h2>
+                <div id="test-questions"></div>
+                <button class="button btn-success" onclick="finishTest()" id="finish-btn">Testi Bitir</button>
+                <div id="test-result" style="display: none;">
+                    <div class="result">
+                        <p>Doğru Sayısı: <span id="correct-count"></span></p>
+                        <p>Yanlış Sayısı: <span id="incorrect-count"></span></p>
+                        <p>Başarı Oranı: <span id="success-rate"></span>%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ders verileri
+        const dersler = {
+            trafik: {
+                adi: "Trafik",
+                ozet: `
+                    <h3>1. Trafik Kuralları ve İşaretleri</h3>
+                    <p><strong>Uyarı İşaretleri:</strong> Sarı zeminli, üçgen şekillidir (örn: viraj, okul geçidi).</p>
+                    <p><strong>Yasaklama İşaretleri:</strong> Beyaz zeminli, kırmızı çerçeveli, dairesel şekillidir (örn: dur, park etme).</p>
+                    <p><strong>Bilgilendirme İşaretleri:</strong> Mavi zeminli, beyaz yazılıdır (örn: otopark, hastane).</p>
+                    
+                    <h3>2. Yol Çizgileri</h3>
+                    <p><strong>Devamlı Çizgi:</strong> Şerit değiştirme yasaktır.</p>
+                    <p><strong>Kesik Çizgi:</strong> Şerit değiştirilebilir.</p>
+                    
+                    <h3>3. Hız Limitleri</h3>
+                    <p><strong>Şehir İçi:</strong> 50 km/s</p>
+                    <p><strong>Şehir Dışı:</strong> 90 km/s</p>
+                    <p><strong>Otoyollarda:</strong> 120 km/s</p>
+                    
+                    <h3>4. Geçme Kuralları</h3>
+                    <p>Soldan geçme yasaktır. Sağdan geçilebilir.</p>
+                    <p><strong>Geçme Yasak Yerler:</strong> Virajlar, köprüler, tüneller, yokuş aşağı ve yukarı.</p>
+                    
+                    <h3>5. Durma ve Park Etme</h3>
+                    <p><strong>Durma:</strong> 5 dakikadan az süren beklemelerdir.</p>
+                    <p><strong>Park Etme:</strong> 5 dakikadan fazla süren beklemelerdir.</p>
+                    <p><strong>Park Etme Yasakları:</strong> Kavşaklara, duraklara, ve yangın musluklarına 15 metre mesafede park etmek yasaktır.</p>
+                `,
+                sorular: [
+                    { soru: "Şehir içindeki hız limiti kaç km/s'dir?", secenekler: ["30", "50", "70", "90"], cevap: "50" },
+                    { soru: "Aşağıdakilerden hangisi uyarı işaretidir?", secenekler: ["Dur işareti", "Viraj uyarı işareti", "Park etme yasak işareti", "Otoyol başlangıç işareti"], cevap: "Viraj uyarı işareti" },
+                    { soru: "Devamlı çizgi ne anlama gelir?", secenekler: ["Şerit değiştirilebilir", "Şerit değiştirme yasaktır", "Park etme yasaktır", "Durma yasaktır"], cevap: "Şerit değiştirme yasaktır" },
+                    { soru: "Otoyollardaki hız limiti kaç km/s'dir?", secenekler: ["90", "100", "110", "120"], cevap: "120" },
+                    { soru: "Aşağıdakilerden hangisi geçme yasak olan yerlerden biri değildir?", secenekler: ["Virajlar", "Köprüler", "Düz yollar", "Tüneller"], cevap: "Düz yollar" },
+                    { soru: "Park etme yasak olan yerlerden biri aşağıdakilerden hangisidir?", secenekler: ["Otopark", "Kavşaklara 15 metre mesafede", "Duraklara 50 metre mesafede", "Okul bahçesi"], cevap: "Kavşaklara 15 metre mesafede" },
+                    { soru: "Alkollü araç kullanma sınırı kaç promildir?", secenekler: ["0.10", "0.20", "0.50", "1.00"], cevap: "0.50" },
+                    { soru: "Emniyet kemeri takmak zorunlu olmayan koltuk hangisidir?", secenekler: ["Ön koltuk", "Arka koltuk", "Hiçbiri", "Tüm koltuklar"], cevap: "Hiçbiri" },
+                    { soru: "Kırmızı ışıkta ne yapmalısınız?", secenekler: ["Durmalısınız", "Yavaşlamalısınız", "Geçmelisiniz", "Sinyal vermelisiniz"], cevap: "Durmalısınız" },
+                    { soru: "Aşağıdakilerden hangisi sağdan geçme kurallarından biri değildir?", secenekler: ["Geçilen aracın hızına dikkat etmek", "Sol sinyal vermek", "Yol durumuna dikkat etmek", "Hız sınırını aşmak"], cevap: "Hız sınırını aşmak" },
+                    { soru: "Çocuk koltuğu kullanma zorunluluğu kaç yaş altı çocuklar içindir?", secenekler: ["6", "10", "12", "14"], cevap: "12" },
+                    { soru: "Araçta bulundurulması zorunlu olan güvenlik ekipmanı hangisidir?", secenekler: ["İlk yardım çantası", "Yangın söndürücü", "Reflektör", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Aşağıdakilerden hangisi trafik levhalarının çeşitlerinden biri değildir?", secenekler: ["Uyarı işaretleri", "Yasaklama işaretleri", "Yönlendirme işaretleri", "Bilgilendirme işaretleri"], cevap: "Yönlendirme işaretleri" },
+                    { soru: "Trafik polisinin işaretleri ile ışıkların önceliği hangisidir?", secenekler: ["Işıklar", "Trafik polisi", "Levhalar", "Yol çizgileri"], cevap: "Trafik polisi" },
+                    { soru: "Aşağıdakilerden hangisi durma ile park etme arasındaki farktır?", secenekler: ["Süre", "Yer", "Araç tipi", "Sürücü yaşı"], cevap: "Süre" },
+                    { soru: "150 cm boyun altındaki çocuklar için ne kullanmak zorunludur?", secenekler: ["Emniyet kemeri", "Çocuk koltuğu veya yükseltici koltuk", "Kask", "Hiçbiri"], cevap: "Çocuk koltuğu veya yükseltici koltuk" },
+                    { soru: "Aşağıdakilerden hangisi kavşak kurallarından biri değildir?", secenekler: ["Sağdan gelen aracın geçiş hakkı", "Dönüş yapan aracın geçiş hakkı", "Trafik polisinin işaretleri", "Hız sınırını aşmak"], cevap: "Hız sınırını aşmak" },
+                    { soru: "Araç bakımında hangisi düzenli olarak kontrol edilmelidir?", secenekler: ["Lastik basıncı", "Fren sistemi", "Aydınlatma sistemi", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Yanan sarı ışıkta ne yapmalısınız?", secenekler: ["Durmalısınız", "Yavaşlamalısınız ve durmalısınız", "Geçmelisiniz", "Sinyal vermelisiniz"], cevap: "Yavaşlamalısınız ve durmalısınız" },
+                    { soru: "Aşağıdakilerden hangisi yol çizgilerinden biri değildir?", secenekler: ["Devamlı çizgi", "Kesik çizgi", "Çift devamlı çizgi", "Daire çizgi"], cevap: "Daire çizgi" }
+                ]
+            },
+            motor: {
+                adi: "Motor",
+                ozet: `
+                    <h3>1. Motorun Tanımı ve Çalışma Prensibi</h3>
+                    <p><strong>Motor:</strong> Yakıtın yanması sonucu oluşan ısı enerjisini mekanik enerjiye dönüştüren makinedir.</p>
+                    <p><strong>Çalışma Prensibi:</strong> Emme, sıkıştırma, ateşleme (yanma), ve egzoz olmak üzere dört zamanlıdır.</p>
+                    
+                    <h3>2. Motor Parçaları</h3>
+                    <p><strong>Silindir:</strong> Yanmanın gerçekleştiği yerdir.</p>
+                    <p><strong>Piston:</strong> Silindir içinde hareket eden parçadır.</p>
+                    <p><strong>Biyel:</strong> Pistonun hareketini krank miline iletir.</p>
+                    <p><strong>Krank Mili:</strong> Dönme hareketini tekerleklere iletir.</p>
+                    
+                    <h3>3. Motor Çeşitleri</h3>
+                    <p><strong>Benzinli Motorlar:</strong> Buji ile ateşleme yapılır.</p>
+                    <p><strong>Dizel Motorlar:</strong> Sıkıştırma ile ateşleme yapılır.</p>
+                    <p><strong>Elektrikli Motorlar:</strong> Elektrik enerjisi ile çalışır.</p>
+                    
+                    <h3>4. Motor Yağları ve Önemi</h3>
+                    <p><strong>Motor Yağı:</strong> Motor parçalarını yağlayarak sürtünmeyi azaltır ve soğutmaya yardımcı olur.</p>
+                    <p><strong>Yağ Değişimi:</strong> Belirli kilometre aralıklarında (10.000-15.000 km) yapılmalıdır.</p>
+                    
+                    <h3>5. Soğutma Sistemi</h3>
+                    <p><strong>Su Soğutmalı:</strong> Radyatör ve su pompası ile soğutma sağlanır.</p>
+                    <p><strong>Hava Soğutmalı:</strong> Hava akımı ile soğutma sağlanır.</p>
+                `,
+                sorular: [
+                    { soru: "Motorun çalışma prensibi kaç zamanlıdır?", secenekler: ["2", "4", "6", "8"], cevap: "4" },
+                    { soru: "Aşağıdakilerden hangisi motor parçası değildir?", secenekler: ["Piston", "Biyel", "Fren balatası", "Supap"], cevap: "Fren balatası" },
+                    { soru: "Benzinli motorlarda ateşleme nasıl gerçekleşir?", secenekler: ["Sıkıştırma ile", "Buji ile", "Enjektör ile", "Hava ile"], cevap: "Buji ile" },
+                    { soru: "Dizel motorlarda ateşleme nasıl gerçekleşir?", secenekler: ["Buji ile", "Sıkıştırma ile", "Enjektör ile", "Hava ile"], cevap: "Sıkıştırma ile" },
+                    { soru: "Motor yağı ne işe yarar?", secenekler: ["Motoru soğutur", "Sürtünmeyi azaltır", "Yakıtı temizler", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Soğutma sistemi çeşitlerinden biri değildir?", secenekler: ["Su soğutmalı", "Hava soğutmalı", "Yağ soğutmalı", "Hiçbiri"], cevap: "Yağ soğutmalı" },
+                    { soru: "Aşağıdakilerden hangisi yakıt sisteminde yer almaz?", secenekler: ["Karbüratör", "Enjektör", "Buji", "Yakıt filtresi"], cevap: "Buji" },
+                    { soru: "Katalitik konvertörün görevi nedir?", secenekler: ["Yakıtı temizler", "Zararlı gazları temizler", "Motoru soğutur", "Yağı temizler"], cevap: "Zararlı gazları temizler" },
+                    { soru: "Motorun aşırı ısınmasının nedenlerinden biri değildir?", secenekler: ["Soğutma sistemi arızası", "Yağ eksikliği", "Hava filtresi tıkanıklığı", "Yakıt eksikliği"], cevap: "Yakıt eksikliği" },
+                    { soru: "Aşağıdakilerden hangisi motor bakımında yapılmalıdır?", secenekler: ["Yağ seviyesi kontrolü", "Soğutma sıvısı kontrolü", "Yakıt filtresi değişimi", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Egzoz sisteminde yer alan parçalardan biri değildir?", secenekler: ["Egzoz manifoldu", "Katalitik konvertör", "Karbüratör", "Egzoz borusu"], cevap: "Karbüratör" },
+                    { soru: "Hibrit motor nedir?", secenekler: ["Sadece elektrikle çalışan motor", "Sadece benzinle çalışan motor", "İçten yanmalı ve elektrikli motor kombinasyonu", "Sadece dizel ile çalışan motor"], cevap: "İçten yanmalı ve elektrikli motor kombinasyonu" },
+                    { soru: "Motor yağı değişimi ne kadar kilometrede yapılmalıdır?", secenekler: ["5.000 km", "10.000-15.000 km", "20.000 km", "30.000 km"], cevap: "10.000-15.000 km" },
+                    { soru: "Aşağıdakilerden hangisi dizel motorlarda yakıt püskürtme görevini yapar?", secenekler: ["Buji", "Enjektör", "Karbüratör", "Distribütör"], cevap: "Enjektör" },
+                    { soru: "Motorun ana görevinden biri değildir?", secenekler: ["Yakıtı yakmak", "Isı enerjisini mekanik enerjiye dönüştürmek", "Aracı durdurmak", "Mekanik enerji üretmek"], cevap: "Aracı durdurmak" },
+                    { soru: "Aşağıdakilerden hangisi motorun parçalarından biri değildir?", secenekler: ["Silindir", "Piston", "Fren diski", "Biyel"], cevap: "Fren diski" },
+                    { soru: "Su soğutmalı sistemde hangi parça yer almaz?", secenekler: ["Radyatör", "Su pompası", "Hava filtresi", "Soğutma sıvısı"], cevap: "Hava filtresi" },
+                    { soru: "Ateşleme sisteminde yer alan parçalardan biri değildir?", secenekler: ["Buji", "Bobin", "Enjektör", "Distribütör"], cevap: "Enjektör" },
+                    { soru: "Aşağıdakilerden hangisi motor arızalarından biri değildir?", secenekler: ["Aşırı ısınma", "Yağ kaçağı", "Fren arızası", "Yakıt kaçağı"], cevap: "Fren arızası" },
+                    { soru: "Motorun verimli çalışması için hangisi önemlidir?", secenekler: ["Düzenli bakım", "Yakıt kalitesi", "Yağ kalitesi", "Hepsi"], cevap: "Hepsi" }
+                ]
+            },
+            ilkyardim: {
+                adi: "İlkyardım",
+                ozet: `
+                    <h3>1. İlkyardımın Tanımı ve Önemi</h3>
+                    <p><strong>İlkyardım:</strong> Herhangi bir kaza veya yaşamı tehlikeye düşüren durumda, sağlık görevlilerinin yardımı sağlanana kadar, hayat kurtarmak veya durumu kötüleşmesini önlemek amacıyla olaya müdahale etmektir.</p>
+                    <p><strong>Amaçları:</strong> Hayat kurtarmak, durumu kötüleşmesini önlemek, iyileşmeyi kolaylaştırmak.</p>
+                    
+                    <h3>2. İlkyardımın Temel Kuralları</h3>
+                    <p><strong>Sakin Olun:</strong> Panik yapmadan müdahale edin.</p>
+                    <p><strong>Çevreyi Değerlendirin:</strong> Tehlike durumunu ortadan kaldırın.</p>
+                    <p><strong>ABC Kuralları:</strong> Hava yolu (Airway), Solunum (Breathing), Dolaşım (Circulation).</p>
+                    
+                    <h3>3. Bilinç Bozuklukları</h3>
+                    <p><strong>Bilinç Kaybı:</strong> Kişinin çevresiyle iletişiminin kesilmesidir.</p>
+                    <p><strong>Müdahale:</strong> Hava yolunu açın, solunumu ve nabzı kontrol edin, yan yatırın.</p>
+                    
+                    <h3>4. Solunum Durması ve Kalp Durması</h3>
+                    <p><strong>Temel Yaşam Desteği (CPR):</strong> Yetişkinler: 30 kalp masajı, 2 solunum (30:2 oranı).</p>
+                    <p><strong>Çocuklar:</strong> 15 kalp masajı, 2 solunum (15:2 oranı).</p>
+                    
+                    <h3>5. Kanamalar</h3>
+                    <p><strong>Dış Kanama:</strong> Cilt yüzeyinde görülür. Temiz bir bezle basınç uygulayın.</p>
+                    <p><strong>İç Kanama:</strong> Vücut içinde meydana gelir. Acil tıbbi yardım alın.</p>
+                    
+                    <h3>6. Yanıklar</h3>
+                    <p><strong>1. Derece Yanık:</strong> Ciltte kızarıklık ve ağrı.</p>
+                    <p><strong>2. Derece Yanık:</strong> Su toplama (bül).</p>
+                    <p><strong>3. Derece Yanık:</strong> Deri ve alt dokuların hasar görmesi.</p>
+                    <p><strong>Müdahale:</strong> Soğuk su ile soğutun, yanık yüzeyini temiz bir bezle örtün.</p>
+                `,
+                sorular: [
+                    { soru: "İlkyardımın amacı aşağıdakilerden hangisidir?", secenekler: ["Hayat kurtarmak", "Durumu kötüleşmesini önlemek", "İyileşmeyi kolaylaştırmak", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "İlkyardımda ABC kuralları ne anlama gelir?", secenekler: ["Airway, Breathing, Circulation", "Alert, Bleeding, Compression", "Air, Blood, Circulation", "Hiçbiri"], cevap: "Airway, Breathing, Circulation" },
+                    { soru: "Bilinç kaybı durumunda ilk yapılması gereken nedir?", secenekler: ["Hava yolunu açmak", "Solunumu kontrol etmek", "Yan yatırmak", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Yetişkinlerde temel yaşam desteği (CPR) oranı nedir?", secenekler: ["15:2", "30:2", "5:1", "10:1"], cevap: "30:2" },
+                    { soru: "Aşağıdakilerden hangisi dış kanama çeşididir?", secenekler: ["Cilt yüzeyinde görülür", "Vücut içinde meydana gelir", "İç organlarda görülür", "Hiçbiri"], cevap: "Cilt yüzeyinde görülür" },
+                    { soru: "1. derece yanıkta ne görülür?", secenekler: ["Su toplama", "Deri hasarı", "Kızarıklık ve ağrı", "Hiçbiri"], cevap: "Kızarıklık ve ağrı" },
+                    { soru: "Kırık durumunda ilk yapılması gereken nedir?", secenekler: ["Hareket ettirmek", "Atel ile tespit etmek", "Sıcak uygulama", "Hiçbiri"], cevap: "Atel ile tespit etmek" },
+                    { soru: "Zehirlenme durumunda ilk yapılması gereken nedir?", secenekler: ["Kusmayı sağlamak", "112'yi aramak", "Bol su içirmek", "Hepsi"], cevap: "112'yi aramak" },
+                    { soru: "Burun kanaması durumunda ne yapmalısınız?", secenekler: ["Başı geriye atmak", "Burun kanatlarına basınç uygulamak", "Sıcak uygulama", "Hiçbiri"], cevap: "Burun kanatlarına basınç uygulamak" },
+                    { soru: "İç kanama belirtilerinden biri değildir?", secenekler: ["Soluk cilt", "Terleme", "Dış kanama", "Baş dönmesi"], cevap: "Dış kanama" },
+                    { soru: "Çocuklarda temel yaşam desteği (CPR) oranı nedir?", secenekler: ["15:2", "30:2", "5:1", "10:1"], cevap: "15:2" },
+                    { soru: "Aşağıdakilerden hangisi yanık çeşididir?", secenekler: ["1. derece", "2. derece", "3. derece", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Delici yaralarda ne yapmalısınız?", secenekler: ["Cisim çıkartmak", "Tıbbi yardım almak", "Sargı uygulamak", "Hiçbiri"], cevap: "Tıbbi yardım almak" },
+                    { soru: "Aşağıdakilerden hangisi taşıma tekniğidir?", secenekler: ["Rentek manevrası", "İtfaiye yöntemi", "Sedye kullanımı", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Soluma yoluyla zehirlenme durumunda ne yapmalısınız?", secenekler: ["Hava yolunu açmak", "Temiz havaya çıkarmak", "Bol su içirmek", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Aşağıdakilerden hangisi ilkyardımın temel kurallarından biri değildir?", secenekler: ["Sakin olmak", "Çevreyi değerlendirmek", "Panik yapmak", "ABC kuralları"], cevap: "Panik yapmak" },
+                    { soru: "Kalp durması durumunda ne yapmalısınız?", secenekler: ["Temel yaşam desteği (CPR) uygulamak", "Yaralıyı oturtmak", "Su vermek", "Hiçbiri"], cevap: "Temel yaşam desteği (CPR) uygulamak" },
+                    { soru: "Aşağıdakilerden hangisi yaralanma çeşididir?", secenekler: ["Kesik yara", "Ezik yara", "Delici yara", "Hepsi"], cevap: "Hepsi" },
+                    { soru: "Acil yardım hattı numarası nedir?", secenekler: ["110", "112", "118", "911"], cevap: "112" },
+                    { soru: "Bebeklerde temel yaşam desteği (CPR) oranı nedir?", secenekler: ["15:2", "30:2", "5:1", "10:1"], cevap: "30:2" }
+                ]
+            }
+        };
+
+        let currentSummary = null;
+        let currentTest = null;
+        let answers = {};
+
+        // Ana sayfayı göster
+        function showHome() {
+            document.getElementById('home').style.display = 'block';
+            document.getElementById('summary').style.display = 'none';
+            document.getElementById('test').style.display = 'none';
+        }
+
+        // Ders özetini göster
+        function showSummary(dersKey) {
+            currentSummary = dersKey;
+            document.getElementById('summary-title').innerHTML = dersler[dersKey].adi + " Dersi Özeti";
+            document.getElementById('summary-content').innerHTML = dersler[dersKey].ozet;
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('summary').style.display = 'block';
+            document.getElementById('test').style.display = 'none';
+        }
+
+        // Testi başlat
+        function startTest(dersKey, questionCount = 20) {
+            currentTest = {
+                dersKey: dersKey,
+                questions: [...dersler[dersKey].sorular].sort(() => 0.5 - Math.random()).slice(0, questionCount)
+            };
+            answers = {};
+            renderTest();
+        }
+
+        // Kombine testi başlat (27 trafik, 13 ilkyardım, 10 motor)
+        function startCombinedTest() {
+            const trafikQuestions = [...dersler.trafik.sorular].sort(() => 0.5 - Math.random()).slice(0, 27);
+            const ilkyardimQuestions = [...dersler.ilkyardim.sorular].sort(() => 0.5 - Math.random()).slice(0, 13);
+            const motorQuestions = [...dersler.motor.sorular].sort(() => 0.5 - Math.random()).slice(0, 10);
+            currentTest = {
+                dersKey: 'combined',
+                questions: [...trafikQuestions, ...ilkyardimQuestions, ...motorQuestions].sort(() => 0.5 - Math.random())
+            };
+            answers = {};
+            renderTest();
+        }
+
+        // Testi render et
+        function renderTest() {
+            const testTitle = currentTest.dersKey === 'combined' ? 'Genel Test (50 Soru)' : dersler[currentTest.dersKey].adi + ' Testi';
+            document.getElementById('test-title').innerHTML = testTitle;
+            
+            let questionsHTML = '';
+            currentTest.questions.forEach((q, index) => {
+                questionsHTML += `
+                    <div class="question">
+                        <p><strong>${index + 1}. ${q.soru}</strong></p>
+                        <div class="options">
+                            ${q.secenekler.map((secenek, i) => {
+                                const secenekHarfi = ['A', 'B', 'C', 'D'][i];
+                                return `
+                                    <div class="option">
+                                        <input type="radio" name="question-${index}" value="${secenekHarfi}" id="q${index}-${i}" ${answers[index] === secenekHarfi ? 'checked' : ''}>
+                                        <label for="q${index}-${i}">${secenek}</label>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('test-questions').innerHTML = questionsHTML;
+            document.getElementById('test-result').style.display = 'none';
+            document.getElementById('finish-btn').style.display = 'block';
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('summary').style.display = 'none';
+            document.getElementById('test').style.display = 'block';
+        }
+
+        // Cevapları kaydet
+        function saveAnswer(questionIndex, answer) {
+            answers[questionIndex] = answer;
+        }
+
+        // Testi bitir
+        function finishTest() {
+            let correct = 0;
+            currentTest.questions.forEach((q, index) => {
+                if (answers[index] === q.cevap) correct++;
+            });
+            
+            const incorrect = currentTest.questions.length - correct;
+            const successRate = (correct / currentTest.questions.length * 100).toFixed(2);
+            
+            document.getElementById('correct-count').innerHTML = correct;
+            document.getElementById('incorrect-count').innerHTML = incorrect;
+            document.getElementById('success-rate').innerHTML = successRate;
+            
+            document.getElementById('test-result').style.display = 'block';
+            document.getElementById('finish-btn').style.display = 'none';
+        }
+
+        // Sayfa yüklendiğinde ana sayfayı göster
+        window.onload = showHome;
+    </script>
+</body>
+</html>
